@@ -37,10 +37,12 @@ class DBSettings(BaseSettings):
 
 class AISettings(BaseSettings):
     AI_EMBEDDING_MODEL: str
-    AI_PROVIDER: str
+    AI_EMBEDDING_API_KEY: str
+    AI_EMBEDDING_PROVIDER: str
     AI_CHAT_MODEL: str
+    AI_CHAT_API_KEY: str
+    AI_CHAT_PROVIDER: str
     AI_DIMENSIONS: int
-    AI_API_KEY: str
 
 
 class Settings:
