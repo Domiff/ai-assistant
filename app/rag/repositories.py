@@ -28,4 +28,4 @@ async def search_chunks(
 ) -> Sequence[Chunk]:
     distance = Chunk.embedding.cosine_distance(vector)
     query = select(Chunk.id, Chunk.content, distance).order_by(distance).limit(top_k)
-    return (await session.scalars(query)).all()
+    return (await session.execute(query)).all()
