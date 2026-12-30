@@ -35,9 +35,18 @@ class DBSettings(BaseSettings):
         )
 
 
+class AISettings(BaseSettings):
+    AI_EMBEDDING_MODEL: str
+    AI_PROVIDER: str
+    AI_CHAT_MODEL: str
+    AI_DIMENSIONS: int
+    AI_API_KEY: str
+
+
 class Settings:
     app: AppSettings = AppSettings()
     db: DBSettings = DBSettings()
+    ai: AISettings = AISettings()
 
 
 settings = Settings()
