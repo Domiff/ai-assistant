@@ -43,6 +43,8 @@ class AISettings(BaseSettings):
     AI_CHAT_API_KEY: str
     AI_CHAT_PROVIDER: str
     AI_DIMENSIONS: int
+    AI_CHUNK_SIZE: int
+    AI_CHUNK_OVERLAP: int
 
 
 class Settings:
