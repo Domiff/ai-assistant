@@ -1,4 +1,3 @@
-from enum import StrEnum
 from pydantic import BaseModel
 
 
@@ -12,6 +11,7 @@ class AnswerShema(BaseModel):
 
 class QuestionAgentShema(BaseModel):
     question: str
+    thread_id: int
 
 
 class AnswerAgentShema(BaseModel):

@@ -36,13 +36,16 @@ async def answer(sessoin: AsyncSession, question: str, top_k: int) -> str:
     ).text
 
 
-async def answer_agent(sessoin: AsyncSession, question: str, top_k: int) -> str:
+async def answer_agent(
+    sessoin: AsyncSession, question: str, thread_id: int, top_k: int
+) -> str:
     agent = get_agent()
 
     result = await agent.ainvoke(
         {
             "messages": [("human", question)],
         },
+        config={"configurable": {"thread_id": thread_id}},
     )
     return result["messages"][-1].text
 

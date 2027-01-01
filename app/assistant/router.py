@@ -28,6 +28,7 @@ async def ask_agent(session: SessionDep, data: QuestionAgentShema) -> AnswerAgen
     result = await services.answer_agent(
         sessoin=session,
         question=data.question,
+        thread_id=data.thread_id,
         top_k=3,
     )
     return AnswerAgentShema(answer=result)
