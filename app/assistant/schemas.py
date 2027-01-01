@@ -10,5 +10,13 @@ class AnswerShema(BaseModel):
     answer: str
 
 
+class QuestionAgentShema(BaseModel):
+    question: str
+
+
+class AnswerAgentShema(BaseModel):
+    answer: str
+
+
 class UploadTextShema(BaseModel):
     text: str

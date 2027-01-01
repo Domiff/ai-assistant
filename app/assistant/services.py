@@ -2,8 +2,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.assistant.prompts import SYSTEM_PROMPT
-from app.core.ai import get_chat_model, get_embedding_model
+from app.core.ai import SYSTEM_PROMPT, get_agent, get_chat_model, get_embedding_model
 from app.core.settings import settings
 from app.rag.repositories import add_chunks
 from app.rag.services import get_context
@@ -35,6 +34,17 @@ async def answer(sessoin: AsyncSession, question: str, top_k: int) -> str:
             }
         )
     ).text
+
+
+async def answer_agent(sessoin: AsyncSession, question: str, top_k: int) -> str:
+    agent = get_agent()
+
+    result = await agent.ainvoke(
+        {
+            "messages": [("human", question)],
+        },
+    )
+    return result["messages"][-1].text
 
 
 async def upload_text(session: AsyncSession, data: str) -> None:
