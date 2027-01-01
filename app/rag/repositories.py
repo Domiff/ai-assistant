@@ -24,8 +24,14 @@ async def add_chunks(
 
 
 async def search_chunks(
-    session: AsyncSession, vector: VectorType, top_k: int = 3
+    session: AsyncSession, vector: VectorType, top_k: int, max_distance: float
 ) -> Sequence[Chunk]:
     distance = Chunk.embedding.cosine_distance(vector)
-    query = select(Chunk.id, Chunk.content, distance).order_by(distance).limit(top_k)
-    return (await session.execute(query)).all()
+    query = (
+        select(Chunk.id, Chunk.content, distance)
+        .where(distance <= max_distance)
+        .order_by(distance)
+        .limit(top_k)
+    )
+    result = await session.execute(query)
+    return result.all()

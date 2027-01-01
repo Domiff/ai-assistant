@@ -45,6 +45,7 @@ class AISettings(BaseSettings):
     AI_DIMENSIONS: int
     AI_CHUNK_SIZE: int
     AI_CHUNK_OVERLAP: int
+    AI_MAX_DISTANCE: float
 
 
 class Settings:

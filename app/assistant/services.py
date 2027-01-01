@@ -16,6 +16,10 @@ splitter = RecursiveCharacterTextSplitter(
 
 async def answer(sessoin: AsyncSession, question: str, top_k: int) -> str:
     context = await get_context(session=sessoin, text=question, top_k=top_k)
+
+    if not context:
+        return "В базе знаний нет информации для ответа на ваш вопрос"
+
     prompt = ChatPromptTemplate.from_messages(
         [
             ("human", "Контекст: {context}. Вопрос: {question}"),
