@@ -1,8 +1,10 @@
+from langchain_core.language_models import BaseChatModel
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.ai import SYSTEM_PROMPT, get_agent, get_chat_model, get_embedding_model
+from app.assistant.schemas import AnswerShema
+from app.core.ai import SYSTEM_PROMPT, get_agent, get_embedding_model
 from app.core.settings import settings
 from app.rag.repositories import add_chunks
 from app.rag.services import get_context
@@ -13,11 +15,15 @@ splitter = RecursiveCharacterTextSplitter(
 )
 
 
-async def answer(sessoin: AsyncSession, question: str, top_k: int) -> str:
-    context = await get_context(session=sessoin, text=question, top_k=top_k)
+async def answer(
+    session: AsyncSession, question: str, top_k: int, chat_model: BaseChatModel
+) -> AnswerShema:
+    context = await get_context(session=session, text=question, top_k=top_k)
 
     if not context:
-        return "В базе знаний нет информации для ответа на ваш вопрос"
+        return AnswerShema(
+            answer="В базе знаний нет информации для ответа на ваш вопрос"
+        )
 
     prompt = ChatPromptTemplate.from_messages(
         [
@@ -25,22 +31,20 @@ async def answer(sessoin: AsyncSession, question: str, top_k: int) -> str:
             ("system", SYSTEM_PROMPT),
         ]
     )
-    chain = prompt | get_chat_model()
-    return (
-        await chain.ainvoke(
-            {
-                "context": context,
-                "question": question,
-            }
-        )
-    ).text
+    chat_model = chat_model.with_structured_output(
+        schema=AnswerShema,
+    )
+    chain = prompt | chat_model
+    return await chain.ainvoke(
+        {
+            "context": context,
+            "question": question,
+        }
+    )
 
 
-async def answer_agent(
-    sessoin: AsyncSession, question: str, thread_id: int, top_k: int
-) -> str:
+async def answer_agent(question: str, thread_id: int, top_k: int) -> str:
     agent = get_agent()
-
     result = await agent.ainvoke(
         {
             "messages": [("human", question)],

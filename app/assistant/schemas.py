@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class QuestionShema(BaseModel):
@@ -7,6 +7,9 @@ class QuestionShema(BaseModel):
 
 class AnswerShema(BaseModel):
     answer: str
+    source_ids: list[int] = Field(
+        description="ID использованных документов", default_factory=list
+    )
 
 
 class QuestionAgentShema(BaseModel):

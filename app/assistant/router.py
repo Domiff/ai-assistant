@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.assistant import services
+from app.assistant.depends import ChatModel
 from app.assistant.schemas import (
     AnswerAgentShema,
     AnswerShema,
@@ -14,19 +15,17 @@ router = APIRouter()
 
 
 @router.post("/ask")
-async def ask(session: SessionDep, data: QuestionShema) -> AnswerShema:
-    result = await services.answer(
-        sessoin=session,
-        question=data.question,
-        top_k=3,
+async def ask(
+    session: SessionDep, data: QuestionShema, chat_model: ChatModel
+) -> AnswerShema:
+    return await services.answer(
+        session=session, question=data.question, top_k=3, chat_model=chat_model
     )
-    return AnswerShema(answer=result)
 
 
 @router.post("/ask/agent")
 async def ask_agent(session: SessionDep, data: QuestionAgentShema) -> AnswerAgentShema:
     result = await services.answer_agent(
-        sessoin=session,
         question=data.question,
         thread_id=data.thread_id,
         top_k=3,
